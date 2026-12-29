@@ -1,4 +1,11 @@
 {
+  "entity": {
+    "event": {
+      "new_publication": {
+        "default": "mdi:bullhorn"
+      }
+    }
+  },
   "services": {
     "follow": {
       "service": "mdi:map-marker-star"

@@ -31,6 +31,11 @@ MAX_MAP_ITEMS = 50
 
 # Fired once for every publication that newly appears within the radius.
 EVENT_NEW_PUBLICATION = f"{DOMAIN}_new_publication"
+# Event type of the event entity that repeats it.
+EVENT_TYPE_NEW_PUBLICATION = "new_publication"
+# Pause between two announcements. The state of an event entity is a time in milliseconds,
+# so publications announced within the same millisecond would look like one event.
+ANNOUNCE_INTERVAL = 0.01  # seconds
 # How long announced publications are remembered, so they are not announced again.
 SEEN_RETENTION = timedelta(days=365)
 STORAGE_VERSION = 1

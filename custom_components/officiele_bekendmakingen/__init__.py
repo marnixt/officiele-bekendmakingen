@@ -32,7 +32,7 @@ from .coordinator import (
     summaries_storage_key,
 )
 
-PLATFORMS: list[Platform] = [Platform.GEO_LOCATION, Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.EVENT, Platform.GEO_LOCATION, Platform.SENSOR]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -82,6 +82,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: BekendmakingenConfigEntr
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    coordinator.async_start_announcing()
     return True
 
 

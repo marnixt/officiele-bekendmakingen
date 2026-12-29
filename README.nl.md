@@ -33,6 +33,10 @@ bomenkap, …) bij jou in de buurt, via de openbare SRU-zoekdienst van
 - **Event** `officiele_bekendmakingen_new_publication` voor elke bekendmaking die nieuw binnen de
   straal verschijnt, met de samenvatting als die aan staat. Bekendmakingen die er al waren toen
   je de integratie instelde, worden niet gemeld.
+- Event-entiteit **Nieuwe bekendmaking**: laat zien wanneer de laatste nieuwe bekendmaking is
+  gevonden, met dezelfde gegevens als attributen. Elke zone heeft er een.
+- **Blueprint** voor een melding op je telefoon, met filters op zone, afstand, impact en gevolgde
+  adressen.
 - **Opties**: wijzig achteraf de straal, de periode, de overheden, de AI-taak en de taal van de
   samenvattingen via *Instellingen → Apparaten & diensten → Officiële Bekendmakingen → Configureren*.
 
@@ -154,6 +158,23 @@ bekendmaking niet meer volgen stopt het volgen van zijn adres. Gevolgde adressen
 bewaard.
 
 ## Melding bij nieuwe bekendmakingen
+### Met de blueprint
+[![Importeer de blueprint in Home Assistant](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmarnixt%2Fofficiele-bekendmakingen%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fofficiele_bekendmakingen%2Fmelding_nieuwe_bekendmaking.yaml)
+
+Importeer de blueprint, maak er een automatisering van en kies de telefoon of tablet die de
+melding krijgt. Tik op de melding om de bekendmaking te openen. Als je wilt:
+
+- meld je alleen bepaalde zones, tot een maximale afstand, vanaf een minimale impact of alleen
+  gevolgde adressen. Een bekendmaking zonder ingeschatte impact komt altijd door het impactfilter;
+- pas je de titel aan of laat je de AI-samenvatting weg;
+- voeg je extra acties toe, bijvoorbeeld voor een tweede telefoon. De bekendmaking staat daar in
+  `publication`, bijvoorbeeld `{{ publication.title }}`.
+
+### Je eigen automatisering
+Kies in de automatiseringseditor de event-entiteit **Nieuwe bekendmaking** van een zone als
+trigger. De attributen bevatten de bekendmaking. Wil je op alle zones tegelijk reageren, gebruik
+dan het event `officiele_bekendmakingen_new_publication`, zoals hieronder.
+
 De eventdata bevat `title`, `address`, `rubriek`, `activiteit`, `abstract`, `authority`,
 `published`, `first_seen`, `reaction_deadline`, `distance_m`, `url`, `summary`, `impact`,
 `followed`, `identifier`, `zone` en `entry_id`. `summary` en `impact` zijn leeg als

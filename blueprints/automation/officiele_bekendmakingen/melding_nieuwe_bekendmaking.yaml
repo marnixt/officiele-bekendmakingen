@@ -1,0 +1,152 @@
+blueprint:
+  name: Melding bij nieuwe bekendmaking
+  description: >-
+    Stuurt een melding naar je telefoon zodra de integratie Officiële Bekendmakingen een
+    nieuwe bekendmaking in de buurt vindt. Tik op de melding om de bekendmaking te openen.
+  domain: automation
+  author: marnixt
+  source_url: https://github.com/marnixt/officiele-bekendmakingen/blob/main/blueprints/automation/officiele_bekendmakingen/melding_nieuwe_bekendmaking.yaml
+  homeassistant:
+    min_version: "2025.8.0"
+  input:
+    notify_device:
+      name: Telefoon of tablet
+      description: Een apparaat met de Home Assistant-app.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    filters:
+      name: Filters
+      description: Een bekendmaking wordt alleen gemeld als ze aan al deze filters voldoet.
+      icon: mdi:filter
+      collapsed: true
+      input:
+        zones:
+          name: Zones
+          description: Alleen bekendmakingen rond deze zones. Laat leeg voor alle zones.
+          default: []
+          selector:
+            entity:
+              filter:
+                - domain: zone
+              multiple: true
+        max_distance:
+          name: Maximale afstand
+          description: Afstand tot het midden van de zone. 0 = geen grens.
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 25000
+              step: 50
+              mode: box
+              unit_of_measurement: m
+        min_impact:
+          name: Minimale impact
+          description: >-
+            Werkt alleen met AI-samenvattingen. Een bekendmaking zonder ingeschatte impact
+            wordt altijd gemeld.
+          default: low
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: Laag (alles melden)
+                  value: low
+                - label: Middel
+                  value: medium
+                - label: Hoog
+                  value: high
+        only_followed:
+          name: Alleen gevolgde adressen
+          default: false
+          selector:
+            boolean:
+    notification:
+      name: Melding
+      icon: mdi:message-text
+      collapsed: true
+      input:
+        notification_title:
+          name: Titel
+          default: Nieuwe bekendmaking in de buurt
+          selector:
+            text:
+        include_summary:
+          name: Samenvatting tonen
+          description: Zet de AI-samenvatting onder de titel van de bekendmaking, als die er is.
+          default: true
+          selector:
+            boolean:
+        extra_actions:
+          name: Extra acties
+          description: >-
+            Worden na de melding uitgevoerd, bijvoorbeeld voor een tweede telefoon. De
+            bekendmaking staat in de variabele publication, zoals publication.title.
+          default: []
+          selector:
+            action:
+
+mode: queued
+max: 50
+
+triggers:
+  - trigger: event
+    event_type: officiele_bekendmakingen_new_publication
+
+variables:
+  publication: "{{ trigger.event.data }}"
+  zones: !input zones
+  max_distance: !input max_distance
+  min_impact: !input min_impact
+  only_followed: !input only_followed
+  notification_title: !input notification_title
+  include_summary: !input include_summary
+
+conditions:
+  - alias: Zone
+    condition: template
+    value_template: "{{ zones | length == 0 or trigger.event.data.zone in zones }}"
+  - alias: Maximale afstand
+    condition: template
+    value_template: >-
+      {{ max_distance | float(0) == 0
+         or trigger.event.data.distance_m <= max_distance | float(0) }}
+  - alias: Minimale impact
+    condition: template
+    value_template: >-
+      {% set levels = ['low', 'medium', 'high'] %}
+      {{ trigger.event.data.impact not in levels
+         or levels.index(trigger.event.data.impact) >= levels.index(min_impact) }}
+  - alias: Alleen gevolgde adressen
+    condition: template
+    value_template: "{{ not only_followed or trigger.event.data.followed }}"
+
+actions:
+  - alias: Melding naar de telefoon
+    domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: "{{ notification_title }}"
+    message: >-
+      {{ trigger.event.data.title }} · {{ trigger.event.data.authority }} ({{ trigger.event.data.distance_m }} m)
+      {%- if include_summary and trigger.event.data.summary %}
+
+
+      {{ trigger.event.data.summary }}
+      {%- endif %}
+    data:
+      # url is for iOS, clickAction for Android.
+      url: "{{ trigger.event.data.url }}"
+      clickAction: "{{ trigger.event.data.url }}"
+      tag: "bekendmaking-{{ trigger.event.data.identifier }}"
+      group: bekendmakingen
+      channel: Bekendmakingen
+      notification_icon: mdi:bullhorn
+      # Deliver right away on Android, also when the screen has been off for a while.
+      ttl: 0
+      priority: high
+  - alias: Extra acties
+    choose: []
+    default: !input extra_actions
