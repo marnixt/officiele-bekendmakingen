@@ -7,13 +7,11 @@ from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN
 from .coordinator import BekendmakingenConfigEntry, BekendmakingenCoordinator, NearbyBekendmaking
+from .entity import BekendmakingenEntity
 
 
 async def async_setup_entry(
@@ -25,22 +23,6 @@ async def async_setup_entry(
     async_add_entities(
         [NearbyCountSensor(coordinator), NextReactionDeadlineSensor(coordinator)]
     )
-
-
-class BekendmakingenEntity(CoordinatorEntity[BekendmakingenCoordinator]):
-    _attr_has_entity_name = True
-
-    def __init__(self, coordinator: BekendmakingenCoordinator, key: str) -> None:
-        super().__init__(coordinator)
-        entry = coordinator.config_entry
-        self._attr_translation_key = key
-        self._attr_unique_id = f"{entry.entry_id}_{key}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-            name=f"Bekendmakingen {entry.title}",
-            entry_type=DeviceEntryType.SERVICE,
-            configuration_url="https://www.officielebekendmakingen.nl",
-        )
 
 
 class NearbyCountSensor(BekendmakingenEntity, SensorEntity):

@@ -34,6 +34,71 @@
     }
   },
   "entity": {
+    "event": {
+      "new_publication": {
+        "name": "Nieuwe bekendmaking",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new_publication": "Nieuwe bekendmaking"
+            }
+          },
+          "title": {
+            "name": "Titel"
+          },
+          "rubriek": {
+            "name": "Rubriek"
+          },
+          "activiteit": {
+            "name": "Activiteit"
+          },
+          "abstract": {
+            "name": "Omschrijving"
+          },
+          "authority": {
+            "name": "Bevoegd gezag"
+          },
+          "published": {
+            "name": "Gepubliceerd"
+          },
+          "reaction_deadline": {
+            "name": "Einde reactietermijn"
+          },
+          "distance_m": {
+            "name": "Afstand (m)"
+          },
+          "url": {
+            "name": "Link"
+          },
+          "summary": {
+            "name": "Samenvatting"
+          },
+          "zone": {
+            "name": "Zone"
+          },
+          "impact": {
+            "name": "Impact",
+            "state": {
+              "low": "Laag",
+              "medium": "Middel",
+              "high": "Hoog"
+            }
+          },
+          "identifier": {
+            "name": "Kenmerk"
+          },
+          "address": {
+            "name": "Adres"
+          },
+          "first_seen": {
+            "name": "Eerst gezien"
+          },
+          "followed": {
+            "name": "Wordt gevolgd"
+          }
+        }
+      }
+    },
     "sensor": {
       "nearby": {
         "name": "Bekendmakingen in de buurt",

@@ -34,6 +34,71 @@
     }
   },
   "entity": {
+    "event": {
+      "new_publication": {
+        "name": "New publication",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new_publication": "New publication"
+            }
+          },
+          "title": {
+            "name": "Title"
+          },
+          "rubriek": {
+            "name": "Category"
+          },
+          "activiteit": {
+            "name": "Activity"
+          },
+          "abstract": {
+            "name": "Description"
+          },
+          "authority": {
+            "name": "Authority"
+          },
+          "published": {
+            "name": "Published"
+          },
+          "reaction_deadline": {
+            "name": "Reaction deadline"
+          },
+          "distance_m": {
+            "name": "Distance (m)"
+          },
+          "url": {
+            "name": "Link"
+          },
+          "summary": {
+            "name": "Summary"
+          },
+          "zone": {
+            "name": "Zone"
+          },
+          "impact": {
+            "name": "Impact",
+            "state": {
+              "low": "Low",
+              "medium": "Medium",
+              "high": "High"
+            }
+          },
+          "identifier": {
+            "name": "Identifier"
+          },
+          "address": {
+            "name": "Address"
+          },
+          "first_seen": {
+            "name": "First seen"
+          },
+          "followed": {
+            "name": "Followed"
+          }
+        }
+      }
+    },
     "sensor": {
       "nearby": {
         "name": "Nearby publications",

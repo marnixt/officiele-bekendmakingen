@@ -56,6 +56,11 @@
   Addresses come from `Adres` elements and from `geometrielabel` texts like "Straat 1, 1234AB Plaats".
   With the list on, `tap_action: details` (default) replaces the popup: a marker or row selects the
   publication and its details show next to the list (above it when the card is narrower than 640 px).
+- Unreleased: event entity `new_publication` per entry (`event.py`), fed by the bus event; new
+  publications are announced only after the entities exist, `ANNOUNCE_INTERVAL` apart. Notification
+  blueprint in `blueprints/automation/officiele_bekendmakingen/` (Dutch, blueprints cannot be translated); its
+  input keys are public API, so add new ones with a default and never rename or remove them. It triggers on
+  the bus event, so one automation covers all zones.
 - Next: filters on rubriek/activiteit in the integration itself.
 
 ## Conventions

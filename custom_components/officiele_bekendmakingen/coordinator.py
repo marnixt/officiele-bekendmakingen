@@ -22,6 +22,7 @@ from .const import (
     ACTIVITEIT_ICONS,
     AI_WAIT_ATTEMPTS,
     AI_WAIT_INTERVAL,
+    ANNOUNCE_INTERVAL,
     CONF_AI_TASK_ENTITY,
     CONF_AUTHORITIES,
     CONF_DAYS,
@@ -188,6 +189,8 @@ class BekendmakingenCoordinator(DataUpdateCoordinator[list[NearbyBekendmaking]])
         self._pending: list[NearbyBekendmaking] = []
         self._latest: list[NearbyBekendmaking] = []
         self._worker: asyncio.Task[None] | None = None
+        # Off until the event entity exists, so it does not miss the first announcements.
+        self._announcing = False
 
     def _setting(self, key: str, default: Any = None) -> Any:
         return self.config_entry.options.get(key, self.config_entry.data.get(key, default))
@@ -278,11 +281,19 @@ class BekendmakingenCoordinator(DataUpdateCoordinator[list[NearbyBekendmaking]])
             self._follows = [Follow.from_dict(f) for f in stored_follows]
         self._pending.extend(await self._update_seen(nearby))
         self._latest = nearby
-        if self._worker is None or self._worker.done():
+        self._start_worker()
+        return nearby
+
+    def async_start_announcing(self) -> None:
+        """Start announcing new publications, once the entities have been added."""
+        self._announcing = True
+        self._start_worker()
+
+    def _start_worker(self) -> None:
+        if self._announcing and (self._worker is None or self._worker.done()):
             self._worker = self.config_entry.async_create_background_task(
                 self.hass, self._async_work(), f"{DOMAIN} summaries"
             )
-        return nearby
 
     async def _update_seen(self, nearby: list[NearbyBekendmaking]) -> list[NearbyBekendmaking]:
         """Return the publications to announce: the ones not seen before."""
@@ -315,6 +326,8 @@ class BekendmakingenCoordinator(DataUpdateCoordinator[list[NearbyBekendmaking]])
                 nearby = self._pending.pop(0)
                 changed |= await self._async_summarize(entity_id, nearby.item)
                 self._announce(nearby)
+                if self._pending:
+                    await asyncio.sleep(ANNOUNCE_INTERVAL)
             if entity_id is not None:
                 for nearby in summary_backlog(self._latest, self._summaries, self.summary_language):
                     if self._pending:

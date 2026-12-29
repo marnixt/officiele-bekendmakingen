@@ -30,6 +30,10 @@ near your home, using the public SRU search service of
 - **Event** `officiele_bekendmakingen_new_publication` for every publication that newly appears
   within the radius, including its summary when summaries are on. Publications already present
   when the integration is first set up are not announced.
+- **New publication** event entity: shows when the latest new publication was found, with the
+  same data as attributes. Each zone has its own.
+- **Blueprint** for a notification on your phone, with filters on zone, distance, impact and
+  followed addresses.
 - **Options**: change the radius, look-back period, authorities, AI task entity and summary
   language afterwards
   under *Settings → Devices & services → Officiële Bekendmakingen → Configure*.
@@ -148,6 +152,26 @@ of its locations lies within 25 m of the followed one. Unfollowing a publication
 its address. Followed addresses are stored per zone.
 
 ## Notification on new publications
+### With the blueprint
+[![Import the blueprint into Home Assistant](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmarnixt%2Fofficiele-bekendmakingen%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fofficiele_bekendmakingen%2Fmelding_nieuwe_bekendmaking.yaml)
+
+Import the blueprint, create an automation from it and pick the phone or tablet that gets the
+notification. Tapping the notification opens the publication. Optionally:
+
+- only notify for certain zones, up to a maximum distance, from a minimum impact or for followed
+  addresses only. A publication without an impact rating is always let through by the impact
+  filter;
+- change the title or leave out the AI summary;
+- add extra actions, for example for a second phone. The publication is available there as
+  `publication`, e.g. `{{ publication.title }}`.
+
+The blueprint itself is in Dutch, like the publications.
+
+### Your own automation
+In the automation editor, pick the **New publication** event entity of a zone as the trigger. Its
+attributes hold the publication. To react to all zones at once, use the event
+`officiele_bekendmakingen_new_publication`, as below.
+
 The event data contains `title`, `address`, `rubriek`, `activiteit`, `abstract`, `authority`,
 `published`, `first_seen`, `reaction_deadline`, `distance_m`, `url`, `summary`, `impact`,
 `followed`, `identifier`, `zone` and `entry_id`. `summary` and `impact` are empty when AI
